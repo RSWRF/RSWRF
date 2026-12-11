@@ -7,10 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --rswrf-red: #C93338;
-      --rswrf-dark: #A62328;
-    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #f8fafc;
@@ -20,7 +16,7 @@
 <body class="min-h-screen flex flex-col text-slate-900">
 
   <!-- Roter RSWRF Illustrations-Banner oben -->
-  <div class="w-full h-14 overflow-hidden bg-[#C93338] shadow-sm relative select-none">
+  <div class="w-full h-14 overflow-hidden bg-[#C93338] shadow-sm select-none">
     <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
       <rect width="1200" height="120" fill="#C93338" />
       <g opacity="0.92">
@@ -50,7 +46,529 @@
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#C93338] text-white flex items-center justify-center font-bold shadow-sm">
-          <svg class="w-5 h-
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-[#C93338] text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2v8H3zm6-6h2v14H9zm6-4h2v18h-2zm6 8h2v10h-2z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-extrabold text-lg leading-tight text-[#A62328]">RSWRF</h1>
+          <p class="text-xs text-slate-500 truncate">Live-Abstimmung &amp; Umfragen</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="adminToggleBtn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="adminBtnLabel">Admin-Login</span>
+        </button>
+
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden px-2.5 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Öffentliche Schritt-für-Schritt Abstimmung -->
+    <section id="publicSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="stepBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-50 text-[#C93338] border border-red-200">
+            Frage 1 von 2
+          </span>
+          <span id="activeTotalVotes" class="text-xs font-semibold text-slate-500">0 Stimmen</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#C93338] transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <h2 id="activeQuestion" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+        Würdet ihr das Notizbuch benutzen, wenn ihr damit Kriminalität verhindern könntet?
+      </h2>
+
+      <div id="activeOptionsList" class="space-y-3"></div>
+
+      <div id="navControls" class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button id="prevBtn" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-sm font-bold transition">
+          &larr; Zurück
+        </button>
+
+        <button id="nextBtn" onclick="nextQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-[#C93338] hover:bg-[#A62328] text-white text-sm font-bold shadow-sm transition">
+          Nächste Frage &rarr;
+        </button>
+
+        <div id="finishedBadge" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold">
+          Alle Fragen abgeschlossen!
+        </div>
+      </div>
+
+      <p id="statusHint" class="text-xs text-slate-400 text-center"></p>
+    </section>
+
+    <!-- Admin Control Center -->
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Admin-Steuerung</h3>
+            <p class="text-xs text-slate-500">Fragen hinzufügen und QR-Code für Teilnehmer öffnen</p>
+          </div>
+          <button onclick="openQrModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C93338] hover:bg-[#A62328] text-white text-sm font-bold shadow-sm transition">
+            QR-Code anzeigen
+          </button>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <label class="block text-sm font-bold text-slate-700">Neue Frage erstellen</label>
+          <input id="newQuestionInput" type="text" placeholder="Frage eingeben..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+
+          <div id="newOptionsContainer" class="space-y-2">
+            <input type="text" placeholder="Antwortmöglichkeit 1" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+            <input type="text" placeholder="Antwortmöglichkeit 2" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="addOptionField()" class="text-xs font-bold text-[#C93338] hover:underline">
+              + Antwort hinzufügen
+            </button>
+            <button type="button" onclick="createPoll()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+              Frage speichern
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Alle Fragen &amp; Live-Ergebnisse</h3>
+          <span id="pollCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 Fragen</span>
+        </div>
+        <div id="allPollsList" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">RSWRF Admin-Login</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <input id="loginUser" type="text" placeholder="Benutzername" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C93338]" />
+        <input id="loginPass" type="password" placeholder="Passwort" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C93338]" onkeydown="if(event.key==='Enter') submitLogin()" />
+      </div>
+      <p id="loginError" class="text-xs text-red-600 font-semibold hidden">Falscher Benutzername oder falsches Passwort.</p>
+      <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-[#C93338] hover:bg-[#A62328] text-white font-bold text-sm transition">
+        Anmelden
+      </button>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Jetzt abstimmen!</h3>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">QR-Code mit der Kamera scannen.</p>
+      <div id="qrcodeBox" class="flex justify-center p-4 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+      <div class="bg-slate-100 rounded-xl p-2.5 text-xs font-mono text-slate-700 break-all" id="shareUrlText"></div>
+      <button onclick="copyShareUrl()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Link kopieren
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://rswrf-voting-default-rtdb.europe-west1.firebasedatabase.app";
+    const ADMIN_USER = "hotifisnik";
+    const ADMIN_PASS = "admin2010";
+
+    const DEFAULT_STATE = {
+      polls: {
+        poll_1: {
+          id: "poll_1",
+          question: "Würdet ihr das Notizbuch benutzen, wenn ihr damit Kriminalität verhindern könntet?",
+          createdAt: 1700000001000,
+          options: [
+            { text: "Ja", votes: 0 },
+            { text: "Nein", votes: 0 },
+            { text: "Vielleicht", votes: 0 }
+          ]
+        },
+        poll_2: {
+          id: "poll_2",
+          question: "Darf man Gesetze brechen, wenn man damit anderen Menschen das Leben rettet?",
+          createdAt: 1700000002000,
+          options: [
+            { text: "Ja", votes: 0 },
+            { text: "Nein", votes: 0 }
+          ]
+        }
+      }
+    };
+
+    let isAdmin = false;
+    let votedPolls = {};
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentIndex = 0;
+    let initialJumpDone = false;
+
+    try {
+      isAdmin = sessionStorage.getItem("rswrf_admin") === "1";
+      votedPolls = JSON.parse(localStorage.getItem("rswrf_voted_polls") || "{}");
+    } catch (e) {}
+
+    function getOrderedPolls() {
+      if (!appState || !appState.polls) return [];
+      return Object.values(appState.polls).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/rswrfData.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (!data || !data.polls) {
+          appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          await saveState(appState);
+        } else {
+          appState = data;
+        }
+
+        if (!initialJumpDone) {
+          const list = getOrderedPolls();
+          const idx = list.findIndex((p) => votedPolls[p.id] === undefined);
+          currentIndex = idx !== -1 ? idx : 0;
+          initialJumpDone = true;
+        }
+
+        document.getElementById("statusHint").textContent = "";
+        renderAll();
+      } catch (err) {
+        document.getElementById("statusHint").textContent = "Hinweis: Offline/Firebase-Regeln prüfen – lokale Ansicht aktiv.";
+        renderAll();
+      }
+    }
+
+    async function saveState(newState) {
+      appState = newState;
+      renderAll();
+      try {
+        await fetch(`${FIREBASE_DB_URL}/rswrfData.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newState)
+        });
+      } catch (e) {}
+    }
+
+    async function castVote(pollId, optionIndex) {
+      if (votedPolls[pollId] !== undefined) return;
+
+      votedPolls[pollId] = optionIndex;
+      try {
+        localStorage.setItem("rswrf_voted_polls", JSON.stringify(votedPolls));
+      } catch (e) {}
+
+      if (appState && appState.polls && appState.polls[pollId] && appState.polls[pollId].options[optionIndex]) {
+        const current = appState.polls[pollId].options[optionIndex].votes || 0;
+        appState.polls[pollId].options[optionIndex].votes = current + 1;
+      }
+      renderAll();
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/rswrfData/polls/${pollId}/options/${optionIndex}/votes.json`);
+        const latest = (await res.json()) || 0;
+        await fetch(`${FIREBASE_DB_URL}/rswrfData/polls/${pollId}/options/${optionIndex}/votes.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(latest + 1)
+        });
+        await fetchState();
+      } catch (e) {}
+    }
+
+    function nextQuestion() {
+      const list = getOrderedPolls();
+      if (currentIndex < list.length - 1) {
+        currentIndex++;
+        renderAll();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const pollList = getOrderedPolls();
+      if (pollList.length === 0) return;
+
+      if (currentIndex >= pollList.length) {
+        currentIndex = pollList.length - 1;
+      }
+
+      document.getElementById("adminSection").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminBtnLabel").textContent = isAdmin ? "Admin aktiv" : "Admin-Login";
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isAdmin);
+
+      const currentPoll = pollList[currentIndex];
+      const totalQuestions = pollList.length;
+      const pctStep = Math.round(((currentIndex + 1) / totalQuestions) * 100);
+
+      document.getElementById("stepBadge").textContent = `Frage ${currentIndex + 1} von ${totalQuestions}`;
+      document.getElementById("progressBar").style.width = `${pctStep}%`;
+      document.getElementById("activeQuestion").textContent = currentPoll.question;
+
+      const totalVotes = (currentPoll.options || []).reduce((s, o) => s + (o.votes || 0), 0);
+      document.getElementById("activeTotalVotes").textContent = `${totalVotes} ${totalVotes === 1 ? "Stimme" : "Stimmen"}`;
+
+      const userChoice = votedPolls[currentPoll.id];
+      const hasVoted = userChoice !== undefined;
+      const listEl = document.getElementById("activeOptionsList");
+      listEl.innerHTML = "";
+
+      (currentPoll.options || []).forEach((opt, idx) => {
+        const votes = opt.votes || 0;
+        const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+        const isSelected = userChoice === idx;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = hasVoted;
+        btn.onclick = () => castVote(currentPoll.id, idx);
+        btn.className = `w-full text-left relative overflow-hidden rounded-xl border transition p-4 ${
+          isSelected
+            ? "border-[#C93338] bg-red-50/40 ring-2 ring-[#C93338]/30"
+            : hasVoted
+            ? "border-slate-200 bg-slate-50 cursor-default"
+            : "border-slate-200 hover:border-[#C93338] hover:bg-red-50/20 cursor-pointer"
+        }`;
+
+        btn.innerHTML = `
+          <div class="absolute inset-y-0 left-0 bg-[#C93338]/12 transition-all duration-500" style="width: ${hasVoted || isAdmin ? pct : 0}%"></div>
+          <div class="relative flex items-center justify-between gap-3">
+            <span class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+              ${opt.text}
+              ${isSelected ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[#C93338] text-white font-semibold">Deine Wahl</span>' : ""}
+            </span>
+            ${
+              hasVoted || isAdmin
+                ? `<span class="text-xs sm:text-sm font-extrabold text-slate-700">${votes} (${pct}%)</span>`
+                : `<span class="text-xs font-bold text-[#C93338]">Abstimmen &rarr;</span>`
+            }
+          </div>
+        `;
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      const finishedBadge = document.getElementById("finishedBadge");
+
+      if (hasVoted && currentIndex < totalQuestions - 1) {
+        nextBtn.classList.remove("hidden");
+        finishedBadge.classList.add("hidden");
+      } else if (hasVoted && currentIndex === totalQuestions - 1) {
+        nextBtn.classList.add("hidden");
+        finishedBadge.classList.remove("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+        finishedBadge.classList.add("hidden");
+      }
+
+      if (isAdmin) {
+        document.getElementById("pollCountBadge").textContent = `${pollList.length} Fragen`;
+        const allList = document.getElementById("allPollsList");
+        allList.innerHTML = "";
+
+        pollList.forEach((poll, idx) => {
+          const total = (poll.options || []).reduce((s, o) => s + (o.votes || 0), 0);
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-2xl p-5 border border-slate-200 space-y-3";
+
+          const optionsHtml = (poll.options || [])
+            .map((o) => {
+              const v = o.votes || 0;
+              const p = total > 0 ? Math.round((v / total) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-bold text-slate-700">
+                    <span>${o.text}</span>
+                    <span>${v} Stimmen (${p}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-[#C93338]" style="width: ${p}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-[#C93338]">Frage #${idx + 1}</span>
+              <span class="text-xs text-slate-500 font-medium">${total} Stimmen gesamt</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">${poll.question}</h4>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button onclick="resetPollVotes('${poll.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Stimmen zurücksetzen</button>
+              <button onclick="deletePoll('${poll.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition">Löschen</button>
+            </div>
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">${optionsHtml}</div>
+          `;
+          allList.appendChild(card);
+        });
+      }
+    }
+
+    function addOptionField() {
+      const container = document.getElementById("newOptionsContainer");
+      const count = container.querySelectorAll("input").length + 1;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `Antwortmöglichkeit ${count}`;
+      input.className = "new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm";
+      container.appendChild(input);
+    }
+
+    async function createPoll() {
+      const qInput = document.getElementById("newQuestionInput");
+      const question = qInput.value.trim();
+      const options = Array.from(document.querySelectorAll(".new-option-input"))
+        .map((i) => i.value.trim())
+        .filter(Boolean)
+        .map((text) => ({ text, votes: 0 }));
+
+      if (!question || options.length < 2) {
+        alert("Bitte Frage und mindestens 2 Antworten eingeben.");
+        return;
+      }
+
+      const id = "poll_" + Date.now();
+      const updated = {
+        ...appState,
+        polls: {
+          ...(appState.polls || {}),
+          [id]: { id, question, createdAt: Date.now(), options }
+        }
+      };
+
+      qInput.value = "";
+      document.getElementById("newOptionsContainer").innerHTML = `
+        <input type="text" placeholder="Antwortmöglichkeit 1" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+        <input type="text" placeholder="Antwortmöglichkeit 2" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+      `;
+
+      await saveState(updated);
+    }
+
+    async function resetPollVotes(pollId) {
+      const poll = appState.polls[pollId];
+      if (!poll) return;
+      const resetOptions = poll.options.map((o) => ({ ...o, votes: 0 }));
+      delete votedPolls[pollId];
+      try { localStorage.setItem("rswrf_voted_polls", JSON.stringify(votedPolls)); } catch (e) {}
+      await saveState({
+        ...appState,
+        polls: { ...appState.polls, [pollId]: { ...poll, options: resetOptions } }
+      });
+    }
+
+    async function deletePoll(pollId) {
+      const keys = Object.keys(appState.polls || {});
+      if (keys.length <= 1) {
+        alert("Mindestens eine Frage muss bleiben.");
+        return;
+      }
+      const nextPolls = { ...appState.polls };
+      delete nextPolls[pollId];
+      await saveState({ ...appState, polls: nextPolls });
+    }
+
+    function openLoginModal() {
+      if (isAdmin) return;
+      const m = document.getElementById("loginModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeLoginModal() {
+      const m = document.getElementById("loginModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    function submitLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdmin = true;
+        try { sessionStorage.setItem("rswrf_admin", "1"); } catch (e) {}
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+        closeLoginModal();
+        renderAll();
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      try { sessionStorage.removeItem("rswrf_admin"); } catch (e) {}
+      renderAll();
+    }
+
+    function openQrModal() {
+      const url = window.location.href.split("#")[0];
+      document.getElementById("shareUrlText").textContent = url;
+      const box = document.getElementById("qrcodeBox");
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, { text: url, width: 200, height: 200, colorDark: "#0f172a", colorLight: "#ffffff" });
+      }
+      const m = document.getElementById("qrModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeQrModal() {
+      const m = document.getElementById("qrModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function copyShareUrl() {
+      const url = window.location.href.split("#")[0];
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      alert("Link kopiert: " + url);
+    }
+
+    renderAll();
+    fetchState();
+    setInterval(fetchState, 3000);
+  </script>
+</body>
+</html>
