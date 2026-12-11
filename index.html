@@ -1,1105 +1,558 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RSWRF - Live-Abstimmung & Umfragen</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- QRCode.js Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fdf2f2',
-                            100: '#fde3e4',
-                            200: '#fbd0d2',
-                            500: '#d6383e',
-                            600: '#c93338',
-                            700: '#a62328',
-                            900: '#7f1d21',
-                        },
-                        accent: {
-                            orange: '#f39c12',
-                            plum: '#6c4a63',
-                            coral: '#e85a5a'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        .progress-bar-fill {
-            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSWRF – Live-Abstimmung & Umfragen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --rswrf-red: #C93338;
+      --rswrf-dark: #A62328;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-600 selection:text-white">
+<body class="min-h-screen flex flex-col text-slate-900">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Roter RSWRF Illustrations-Banner oben -->
+  <div class="w-full h-14 overflow-hidden bg-[#C93338] shadow-sm relative select-none">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+      <rect width="1200" height="120" fill="#C93338" />
+      <!-- Abstrakte Gruppen- & Schüler-Silhouetten im Stil des Schul-Banners -->
+      <g opacity="0.92">
+        <circle cx="85" cy="35" r="18" fill="#F25C54" />
+        <path d="M55,120 C55,75 115,75 115,120 Z" fill="#E07A5F" />
+        <ellipse cx="165" cy="48" rx="11" ry="20" fill="#F4A261" transform="rotate(-15 165 48)" />
+        <circle cx="245" cy="32" r="19" fill="#F4A261" />
+        <path d="M210,120 C210,72 280,72 280,120 Z" fill="#E63946" />
+        <path d="M330,120 L350,45 L395,55 L385,120 Z" fill="#F4A261" />
+        <circle cx="372" cy="24" r="16" fill="#F28482" />
+        <path d="M460,120 L465,35 L525,35 L535,120 Z" fill="#6D597A" />
+        <path d="M535,120 L540,30 L605,30 L615,120 Z" fill="#F4A261" />
+        <path d="M680,120 L685,20 L755,20 L760,120 Z" fill="#8D2B32" />
+        <ellipse cx="815" cy="52" rx="8" ry="18" fill="#E9C46A" />
+        <path d="M880,120 L890,45 L945,45 L955,120 Z" fill="#F4A261" />
+        <path d="M980,20 L995,65 L1035,55 L1020,15 Z" fill="#E76F51" />
+        <circle cx="1110" cy="38" r="20" fill="#E07A5F" />
+        <path d="M1070,120 C1070,70 1150,70 1150,120 Z" fill="#B5383E" />
+        <circle cx="130" cy="88" r="7" fill="#E9C46A" />
+        <circle cx="425" cy="78" r="9" fill="#81B29A" />
+        <circle cx="645" cy="82" r="8" fill="#F2CC8F" />
+        <circle cx="850" cy="85" r="7" fill="#81B29A" />
+        <circle cx="1050" cy="80" r="9" fill="#F2CC8F" />
+      </g>
+    </svg>
+  </div>
 
-    <!-- Decorative RSWRF Red Illustrated Top Banner (No Text Overlay) -->
-    <div class="w-full h-[96px] sm:h-[110px] bg-[#C93338] overflow-hidden relative border-b-4 border-[#A62328] select-none shrink-0">
-        <svg class="w-full h-full object-cover" viewBox="0 0 1440 110" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <!-- Seamless 720px Pattern Tile matching the red illustrated school banner style -->
-                <pattern id="rswrf-student-pattern" x="0" y="0" width="720" height="110" patternUnits="userSpaceOnUse">
-                    <!-- Deep Crimson Base -->
-                    <rect width="720" height="110" fill="#C93338"/>
-                    <!-- Subtle Organic Background Curves -->
-                    <path d="M-20,110 C80,40 180,95 290,30 C410,-10 520,85 740,20 L740,110 Z" fill="#B92B30" opacity="0.55"/>
-                    <path d="M120,0 C220,65 340,15 480,75 C580,105 660,40 720,60 L720,0 Z" fill="#D83B40" opacity="0.45"/>
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#C93338] text-white flex items-center justify-center font-bold shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2v8H3zm6-6h2v14H9zm6-4h2v18h-2zm6 8h2v10h-2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight text-[#A62328]">RSWRF</h1>
+          <p class="text-xs text-slate-500">Live-Abstimmung &amp; Umfragen</p>
+        </div>
+      </div>
 
-                    <!-- Floating Oval Confetti Shapes (Orange, Plum, Olive, Coral) -->
-                    <ellipse cx="42" cy="24" rx="6" ry="12" transform="rotate(-18 42 24)" fill="#F39C12"/>
-                    <ellipse cx="165" cy="22" rx="5" ry="11" transform="rotate(22 165 22)" fill="#6C4A63" opacity="0.8"/>
-                    <ellipse cx="268" cy="82" rx="6" ry="13" transform="rotate(-12 268 82)" fill="#F5A623"/>
-                    <ellipse cx="372" cy="18" rx="5" ry="10" transform="rotate(30 372 18)" fill="#7E6B47" opacity="0.75"/>
-                    <ellipse cx="495" cy="78" rx="6" ry="12" transform="rotate(15 495 78)" fill="#F39C12"/>
-                    <ellipse cx="565" cy="24" rx="5" ry="11" transform="rotate(-25 565 24)" fill="#6C4A63" opacity="0.85"/>
-                    <ellipse cx="692" cy="32" rx="6" ry="12" transform="rotate(12 692 32)" fill="#F5A623"/>
+      <div class="flex items-center gap-2">
+        <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Cloud Live
+        </span>
 
-                    <!-- Figure 1: Student eating with spoon (left) -->
-                    <g transform="translate(65, 14)">
-                        <!-- Shoulders/Torso -->
-                        <path d="M12,96 C12,68 68,68 68,96 Z" fill="#9E2A2F"/>
-                        <path d="M22,74 L58,74 L52,96 L28,96 Z" fill="#F39C12"/>
-                        <!-- Head & Hair -->
-                        <circle cx="40" cy="42" r="17" fill="#F2545B"/>
-                        <path d="M23,38 C22,20 56,18 58,36 C54,28 32,27 23,38 Z" fill="#F5A623"/>
-                        <!-- Hand & Spoon -->
-                        <ellipse cx="34" cy="66" rx="11" ry="7" fill="#F39C12"/>
-                        <path d="M10,56 L30,62" stroke="#F5A623" stroke-width="3.5" stroke-linecap="round"/>
-                        <ellipse cx="10" cy="56" rx="4.5" ry="2.5" fill="#F5A623"/>
-                    </g>
+        <button id="adminToggleBtn" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="adminBtnLabel">Admin-Login</span>
+        </button>
 
-                    <!-- Figure 2: Walking/Striding Student in Orange Top & Olive Trousers -->
-                    <g transform="translate(175, 0)">
-                        <!-- Legs -->
-                        <path d="M36,52 L24,110 L44,110 L52,62 Z" fill="#7E6B47"/>
-                        <path d="M52,55 L74,110 L92,110 L66,52 Z" fill="#685636"/>
-                        <!-- Orange Shirt -->
-                        <path d="M28,12 L68,12 L74,56 L30,56 Z" fill="#F59B1A"/>
-                        <!-- Arms -->
-                        <path d="M30,16 L12,58 L21,62 L36,26 Z" fill="#F2545B"/>
-                        <path d="M66,18 L86,52 L77,57 L60,28 Z" fill="#F2545B"/>
-                    </g>
-
-                    <!-- Figure 3: Two Friends Standing Together (Plum & Bright Orange) -->
-                    <g transform="translate(290, 6)">
-                        <!-- Left Friend (Plum Jacket) -->
-                        <path d="M10,18 C10,6 46,6 48,22 L52,88 L12,88 Z" fill="#73536B"/>
-                        <path d="M18,76 L46,76 L44,104 L16,104 Z" fill="#F39C12"/>
-                        <!-- Right Friend (Vibrant Orange Sweater) -->
-                        <path d="M46,16 C50,4 88,6 92,24 L98,94 L48,86 Z" fill="#F59B1A"/>
-                        <path d="M48,82 L96,90 L94,104 L46,104 Z" fill="#8D252A"/>
-                    </g>
-
-                    <!-- Figure 4: Student Holding Books/Folder -->
-                    <g transform="translate(415, 4)">
-                        <!-- Coat/Torso -->
-                        <path d="M16,14 L62,14 L68,106 L12,106 Z" fill="#73536B"/>
-                        <!-- Books/Folder -->
-                        <rect x="20" y="24" width="32" height="44" rx="4" fill="#8C2328"/>
-                        <!-- Holding Hand -->
-                        <path d="M48,48 C62,48 64,64 48,64 L36,64 L36,48 Z" fill="#F2545B"/>
-                        <!-- Backpack Strap -->
-                        <path d="M54,14 L64,58" stroke="#5B3F54" stroke-width="6" stroke-linecap="round"/>
-                    </g>
-
-                    <!-- Figure 5: Student Sitting with Laptop -->
-                    <g transform="translate(505, 16)">
-                        <!-- Crossed Legs -->
-                        <path d="M12,78 C12,64 78,64 78,78 C78,90 12,90 12,78 Z" fill="#F39C12"/>
-                        <!-- Torso -->
-                        <path d="M26,38 L64,38 L68,72 L22,72 Z" fill="#E85A5A"/>
-                        <!-- Hair & Head -->
-                        <path d="M26,24 C26,6 64,6 64,24 L68,46 L22,46 Z" fill="#F5A623"/>
-                        <circle cx="45" cy="24" r="12" fill="#F2545B"/>
-                        <!-- Laptop -->
-                        <rect x="29" y="48" width="32" height="21" rx="3" fill="#B92B30"/>
-                        <rect x="25" y="68" width="40" height="4" rx="2" fill="#8C2328"/>
-                    </g>
-
-                    <!-- Figure 6: Joyful Student on Right -->
-                    <g transform="translate(615, 10)">
-                        <!-- Torso -->
-                        <path d="M18,66 C18,52 74,52 74,66 L78,100 L14,100 Z" fill="#F39C12"/>
-                        <!-- Curly Dark-Plum Hair -->
-                        <circle cx="34" cy="28" r="14" fill="#73536B"/>
-                        <circle cx="24" cy="40" r="12" fill="#73536B"/>
-                        <circle cx="52" cy="24" r="15" fill="#73536B"/>
-                        <!-- Face -->
-                        <circle cx="48" cy="36" r="15" fill="#F2545B"/>
-                        <!-- Hand -->
-                        <ellipse cx="42" cy="74" rx="12" ry="7" fill="#F2545B"/>
-                    </g>
-                </pattern>
-            </defs>
-            <rect width="1440" height="110" fill="url(#rswrf-student-pattern)"/>
-        </svg>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden p-2 rounded-xl text-slate-500 hover:text-red-600 hover:bg-red-50 transition" title="Abmelden">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Header Navigation -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('voter')">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/20 shrink-0">
-                    <i data-lucide="bar-chart-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-black text-xl sm:text-2xl tracking-tight text-brand-700 leading-none">RSWRF</span>
-                        <span class="hidden md:inline-block text-xs font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200">
-                            Realschule & Werkrealschule Friesenheim
-                        </span>
-                    </div>
-                    <p class="text-xs font-semibold text-slate-500 mt-0.5">Live-Abstimmung & Umfragen</p>
-                </div>
-            </div>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Live Sync Status Badge -->
-                <div id="sync-status" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Live aktiv</span>
-                </div>
+    <!-- Öffentliche Live-Umfrage Ansicht -->
+    <section id="publicSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-50 text-[#C93338] border border-red-200">
+          <span class="w-2 h-2 rounded-full bg-[#C93338] animate-ping"></span>
+          Aktive Live-Umfrage
+        </span>
+        <span id="activeTotalVotes" class="text-xs font-semibold text-slate-500">0 Stimmen</span>
+      </div>
 
-                <!-- Admin Controls / Toggle -->
-                <button id="header-admin-btn" onclick="handleHeaderAdminClick()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition-colors">
-                    <i data-lucide="lock" class="w-4 h-4"></i>
-                    <span id="header-admin-text">Admin-Login</span>
-                </button>
-                
-                <button id="header-logout-btn" onclick="logoutAdmin()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 transition-colors" title="Abmelden">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Abmelden</span>
-                </button>
-            </div>
+      <h2 id="activeQuestion" class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-6 leading-snug">
+        Lade Umfrage...
+      </h2>
+
+      <div id="activeOptionsList" class="space-y-3"></div>
+
+      <p id="voteStatusMsg" class="mt-4 text-xs text-slate-500 text-center hidden"></p>
+    </section>
+
+    <!-- Admin Control Center (nur nach Login sichtbar) -->
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Admin-Steuerung</h3>
+            <p class="text-xs text-slate-500">Neue Umfragen anlegen, live schalten oder QR-Code teilen</p>
+          </div>
+          <button onclick="openQrModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C93338] hover:bg-[#A62328] text-white text-sm font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            QR-Code anzeigen
+          </button>
         </div>
-    </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+        <!-- Neue Umfrage Formular -->
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <label class="block text-sm font-bold text-slate-700">Neue Frage erstellen</label>
+          <input id="newQuestionInput" type="text" placeholder="z. B. Welche Projektwoche wünscht ihr euch?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
 
-        <!-- ==================== PUBLIC VOTER VIEW ==================== -->
-        <section id="view-voter" class="max-w-xl mx-auto">
-            <!-- No Active Poll State -->
-            <div id="voter-empty" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-10 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4">
-                    <i data-lucide="inbox" class="w-8 h-8"></i>
-                </div>
-                <h2 class="text-xl font-extrabold text-slate-900 mb-2">Aktuell keine aktive Umfrage</h2>
-                <p class="text-slate-500 text-sm max-w-xs mx-auto mb-4">Bitte warte kurz, bis die nächste Frage freigeschaltet wird. Diese Seite aktualisiert sich automatisch!</p>
-            </div>
+          <div id="newOptionsContainer" class="space-y-2">
+            <input type="text" placeholder="Antwortmöglichkeit 1" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+            <input type="text" placeholder="Antwortmöglichkeit 2" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+          </div>
 
-            <!-- Active Poll Card -->
-            <div id="voter-poll-card" class="hidden bg-white rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-200 overflow-hidden">
-                <!-- Top Banner -->
-                <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-[#E85A5A] px-6 py-4 flex items-center justify-between text-white">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
-                        <span>Live Abstimmen</span>
-                    </div>
-                    <span id="voter-total-votes" class="text-xs font-bold text-white/95 bg-black/15 px-2.5 py-1 rounded-lg">0 Stimmen</span>
-                </div>
-
-                <div class="p-6 sm:p-8">
-                    <p class="text-xs font-bold uppercase tracking-wider text-brand-600 mb-1">RSWRF Umfrage</p>
-                    <h1 id="voter-question" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-6">
-                        Frage wird geladen...
-                    </h1>
-
-                    <!-- Voting Options Form (Shown if user hasn't voted yet) -->
-                    <div id="voter-options-list" class="space-y-3">
-                        <!-- Options injected via JS -->
-                    </div>
-
-                    <!-- Results View (Shown after voting) -->
-                    <div id="voter-results-list" class="hidden space-y-4">
-                        <!-- Results injected via JS -->
-                    </div>
-
-                    <!-- Voted Confirmation Banner -->
-                    <div id="voter-voted-banner" class="hidden mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-900">
-                        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="check" class="w-5 h-5"></i>
-                        </div>
-                        <div class="text-sm">
-                            <p class="font-bold">Danke! Deine Stimme wurde gezählt.</p>
-                            <p class="text-emerald-700 text-xs">Die Live-Ergebnisse aktualisieren sich automatisch.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== ADMIN LOGIN VIEW ==================== -->
-        <section id="view-login" class="hidden max-w-md mx-auto mt-4">
-            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
-                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5">
-                    <i data-lucide="shield-check" class="w-6 h-6"></i>
-                </div>
-                <h2 class="text-2xl font-extrabold text-slate-900 mb-1">RSWRF Admin-Login</h2>
-                <p class="text-slate-500 text-sm mb-6">Nur für autorisierte Personen. Es ist keine Registrierung möglich.</p>
-
-                <form id="admin-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Benutzername</label>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="Benutzername eingeben"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition-all text-slate-900 font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Passwort</label>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition-all text-slate-900 font-medium">
-                    </div>
-
-                    <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold flex items-center gap-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                        <span>Falscher Benutzername oder falsches Passwort.</span>
-                    </div>
-
-                    <div class="pt-2 flex items-center gap-3">
-                        <button type="button" onclick="switchView('voter')" class="w-1/3 py-3 px-4 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
-                            Abbrechen
-                        </button>
-                        <button type="submit" class="w-2/3 py-3 px-4 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/25 transition-all">
-                            Anmelden
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </section>
-
-        <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
-        <section id="view-admin" class="hidden space-y-8">
-            
-            <!-- Dashboard Top Action Bar -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-700">Admin-Bereich</span>
-                        <span class="text-xs text-slate-400 font-medium">Angemeldet als hotifisnik</span>
-                    </div>
-                    <h1 class="text-2xl font-extrabold text-slate-900 mt-1">RSWRF Umfragen-Steuerung</h1>
-                </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="switchView('voter')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
-                        <span>Abstimmungs-Ansicht</span>
-                    </button>
-                    <button onclick="openQrModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition-colors">
-                        <i data-lucide="qr-code" class="w-4 h-4"></i>
-                        <span>QR-Code anzeigen</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                
-                <!-- Left Column: Create New Poll (5 cols) -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sticky top-24">
-                        <div class="flex items-center gap-2.5 mb-5">
-                            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
-                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                            </div>
-                            <h2 class="text-lg font-extrabold text-slate-900">Neue Umfrage erstellen</h2>
-                        </div>
-
-                        <form id="create-poll-form" onsubmit="handleCreatePoll(event)" class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Frage</label>
-                                <textarea id="new-poll-question" rows="2" required placeholder="z. B. Welches Projekt gefällt euch am besten?"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 outline-none transition-all text-slate-900 font-medium resize-none"></textarea>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Antwortmöglichkeiten</label>
-                                    <span class="text-xs text-slate-400">Mind. 2 Optionen</span>
-                                </div>
-                                <div id="new-options-container" class="space-y-2.5">
-                                    <div class="flex items-center gap-2">
-                                        <input type="text" required placeholder="Option 1" class="poll-option-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm font-medium">
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <input type="text" required placeholder="Option 2" class="poll-option-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm font-medium">
-                                    </div>
-                                </div>
-
-                                <button type="button" onclick="addOptionInput()" class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 py-1.5 px-2 rounded-lg hover:bg-brand-50 transition-colors">
-                                    <i data-lucide="plus" class="w-4 h-4"></i>
-                                    <span>Weitere Option hinzufügen</span>
-                                </button>
-                            </div>
-
-                            <div class="pt-2">
-                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                                    <input type="checkbox" id="new-poll-set-active" checked class="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 border-slate-300">
-                                    <span class="text-sm font-medium text-slate-700">Sofort als aktive Live-Umfrage starten</span>
-                                </label>
-                            </div>
-
-                            <button type="submit" id="create-poll-submit-btn" class="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition-all flex items-center justify-center gap-2">
-                                <i data-lucide="send" class="w-4 h-4"></i>
-                                <span>Umfrage starten</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Right Column: Manage Polls & Live Results (7 cols) -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-lg font-extrabold text-slate-900">Alle Umfragen & Live-Ergebnisse</h2>
-                        <span id="admin-poll-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 Umfragen</span>
-                    </div>
-
-                    <div id="admin-polls-list" class="space-y-4">
-                        <!-- Polls injected via JS -->
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-            <span class="font-semibold text-slate-500">RSWRF — Realschule & Werkrealschule Friesenheim</span>
-            <span>Live-Abstimmungssystem</span>
-        </div>
-    </footer>
-
-    <!-- ==================== QR CODE MODAL ==================== -->
-    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 text-center relative">
-            <button onclick="closeQrModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="addOptionField()" class="text-xs font-bold text-[#C93338] hover:underline">
+              + Weitere Antwort hinzufügen
             </button>
-
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-3">
-                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                <span>Scannen & Abstimmen</span>
-            </div>
-
-            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">RSWRF Live-Abstimmung</h3>
-            <p class="text-sm text-slate-500 mb-6">Scanne den QR-Code mit deiner Handykamera, um direkt abzustimmen.</p>
-
-            <!-- QR Code Canvas Container -->
-            <div class="bg-white p-4 rounded-2xl border-2 border-brand-100 shadow-inner inline-block mb-5">
-                <div id="qrcode-container" class="flex items-center justify-center"></div>
-            </div>
-
-            <!-- Copyable Link Box -->
-            <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 mb-4">
-                <input type="text" id="share-url-input" readonly class="bg-transparent text-xs text-slate-600 font-medium w-full outline-none px-2">
-                <button onclick="copyShareUrl()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 shadow-sm shrink-0 transition-colors">
-                    Link kopieren
-                </button>
-            </div>
-            
-            <p class="text-[11px] text-slate-400">Hinweis: Wenn du die Seite in einer lokalen Vorschau testest, öffne sie in einem eigenen Browser-Tab oder auf einem Webserver, damit andere Geräte den Link erreichen können.</p>
+            <button type="button" onclick="createPoll()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+              Umfrage speichern &amp; live schalten
+            </button>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- ==================== CONFIRMATION MODAL ==================== -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-2">Bist du sicher?</h3>
-            <p id="confirm-message" class="text-sm text-slate-500 mb-6">Diese Aktion kann nicht rückgängig gemacht werden.</p>
-            <div class="flex items-center justify-end gap-3">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
-                    Abbrechen
-                </button>
-                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition-colors">
-                    Bestätigen
-                </button>
-            </div>
+      <!-- Liste aller gespeicherten Umfragen -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Alle Umfragen &amp; Live-Ergebnisse</h3>
+          <span id="pollCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 Umfragen</span>
         </div>
+        <div id="allPollsList" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">RSWRF Admin-Login</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Nur für berechtigte Administratoren. Keine Registrierung möglich.</p>
+      <div class="space-y-3">
+        <input id="loginUser" type="text" placeholder="Benutzername" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C93338]" />
+        <input id="loginPass" type="password" placeholder="Passwort" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C93338]" onkeydown="if(event.key==='Enter') submitLogin()" />
+      </div>
+      <p id="loginError" class="text-xs text-red-600 font-semibold hidden">Falscher Benutzername oder falsches Passwort.</p>
+      <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-[#C93338] hover:bg-[#A62328] text-white font-bold text-sm transition">
+        Anmelden
+      </button>
     </div>
+  </div>
 
-    <!-- Application Logic (Standalone LocalStorage + Cross-Tab Sync + Optional Firebase) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Jetzt abstimmen!</h3>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Scanne den QR-Code mit der Handykamera, um direkt teilzunehmen.</p>
+      <div id="qrcodeBox" class="flex justify-center p-4 bg-white rounded-xl border border-slate-200 mx-auto w-fit"></div>
+      <div class="bg-slate-100 rounded-xl p-2.5 text-xs font-mono text-slate-700 break-all" id="shareUrlText"></div>
+      <button onclick="copyShareUrl()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Link kopieren
+      </button>
+    </div>
+  </div>
 
-        // Initialize Lucide Icons
-        lucide.createIcons();
+  <script>
+    // Deine Firebase Realtime Database URL
+    const FIREBASE_DB_URL = "https://rswrf-voting-default-rtdb.europe-west1.firebasedatabase.app";
+    const ADMIN_USER = "hotifisnik";
+    const ADMIN_PASS = "admin2010";
 
-        // ==================== STORAGE KEYS & STATE ====================
-        const STORAGE_KEY_POLLS = 'rswrf_polls_v1';
-        const STORAGE_KEY_ACTIVE = 'rswrf_active_poll_v1';
-        const STORAGE_KEY_VOTED = 'rswrf_voted_polls_v1';
+    let isAdmin = sessionStorage.getItem("rswrf_admin") === "1";
+    let votedPolls = JSON.parse(localStorage.getItem("rswrf_voted_polls") || "{}");
 
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let useCloudSync = false;
-
-        let isAdminLoggedIn = false;
-        let currentView = 'voter'; // 'voter' | 'login' | 'admin'
-        let polls = [];
-        let activePollId = null;
-        let votedPolls = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_VOTED) || '[]'));
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'rswrf-friesenheim-polls';
-
-        // ==================== INITIALIZATION ====================
-        async function initApp() {
-            // 1. Load immediately from LocalStorage so there is zero loading delay or config error
-            loadFromLocalStorage();
-            renderAll();
-
-            // 2. Listen for cross-tab changes in LocalStorage (real-time across browser tabs)
-            window.addEventListener('storage', (e) => {
-                if (e.key === STORAGE_KEY_POLLS || e.key === STORAGE_KEY_ACTIVE) {
-                    loadFromLocalStorage();
-                    renderAll();
-                }
-            });
-
-            // 3. Optional Firebase Cloud Sync if environment provides __firebase_config
-            let firebaseConfig = null;
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    firebaseConfig = JSON.parse(__firebase_config);
-                }
-            } catch (e) {
-                firebaseConfig = null;
-            }
-
-            if (firebaseConfig && firebaseConfig.apiKey) {
-                try {
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                        currentUser = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(auth);
-                        currentUser = cred.user;
-                    }
-
-                    useCloudSync = true;
-                    updateSyncStatus('cloud');
-                    setupFirestoreListeners();
-                } catch (err) {
-                    console.warn("Cloud-Sync nicht verfügbar, nutze lokalen Modus:", err);
-                    updateSyncStatus('local');
-                }
-            } else {
-                updateSyncStatus('local');
-            }
+    // Start-Umfragen, falls die Datenbank noch komplett leer ist
+    const INITIAL_STATE = {
+      activePollId: "poll_1",
+      polls: {
+        poll_1: {
+          id: "poll_1",
+          question: "Würdet ihr das Notizbuch benutzen, wenn ihr damit Kriminalität verhindern könntet?",
+          createdAt: Date.now(),
+          options: [
+            { text: "Ja", votes: 0 },
+            { text: "Nein", votes: 0 },
+            { text: "Vielleicht", votes: 0 }
+          ]
+        },
+        poll_2: {
+          id: "poll_2",
+          question: "Darf man Gesetze brechen, wenn man damit anderen Menschen das Leben rettet?",
+          createdAt: Date.now() - 1000,
+          options: [
+            { text: "Ja", votes: 0 },
+            { text: "Nein", votes: 0 }
+          ]
         }
+      }
+    };
 
-        function loadFromLocalStorage() {
-            try {
-                const storedPolls = localStorage.getItem(STORAGE_KEY_POLLS);
-                const storedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+    let appState = null;
 
-                if (storedPolls) {
-                    polls = JSON.parse(storedPolls);
-                    activePollId = storedActive || (polls.length > 0 ? polls[0].id : null);
-                } else {
-                    // Seed default RSWRF welcome poll
-                    const defaultId = 'rswrf-welcome-1';
-                    polls = [{
-                        id: defaultId,
-                        question: "Willkommen an der RSWRF! Wie gefällt euch unser Tag der offenen Tür?",
-                        options: [
-                            { id: 'opt_1', text: "Super spannend! 🌟", votes: 8 },
-                            { id: 'opt_2', text: "Sehr informativ 👍", votes: 5 },
-                            { id: 'opt_3', text: "Tolle Projekte & Angebote 🎨", votes: 6 }
-                        ],
-                        createdAt: Date.now()
-                    }];
-                    activePollId = defaultId;
-                    saveToLocalStorage();
-                }
-            } catch (e) {
-                console.error("LocalStorage Fehler:", e);
-            }
+    async function fetchState() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/rswrfData.json`);
+        const data = await res.json();
+        if (!data || !data.polls) {
+          await saveState(INITIAL_STATE);
+          appState = INITIAL_STATE;
+        } else {
+          appState = data;
         }
-
-        function saveToLocalStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY_POLLS, JSON.stringify(polls));
-                if (activePollId) {
-                    localStorage.setItem(STORAGE_KEY_ACTIVE, activePollId);
-                } else {
-                    localStorage.removeItem(STORAGE_KEY_ACTIVE);
-                }
-            } catch (e) {
-                console.error("Speichern fehlgeschlagen:", e);
-            }
-        }
-
-        function saveVotedPolls() {
-            try {
-                localStorage.setItem(STORAGE_KEY_VOTED, JSON.stringify([...votedPolls]));
-            } catch (e) {}
-        }
-
-        // ==================== OPTIONAL FIRESTORE SYNC ====================
-        function setupFirestoreListeners() {
-            if (!currentUser || !db) return;
-            const pollsCol = collection(db, 'artifacts', appId, 'public', 'data', 'polls');
-            const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global');
-
-            onSnapshot(pollsCol, (snapshot) => {
-                const fetched = [];
-                snapshot.forEach(docSnap => fetched.push({ id: docSnap.id, ...docSnap.data() }));
-                fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                if (fetched.length > 0) {
-                    polls = fetched;
-                    saveToLocalStorage();
-                    renderAll();
-                }
-            });
-
-            onSnapshot(settingsDoc, (docSnap) => {
-                if (docSnap.exists() && docSnap.data().activePollId) {
-                    activePollId = docSnap.data().activePollId;
-                    saveToLocalStorage();
-                    renderAll();
-                }
-            });
-        }
-
-        async function syncActivePoll(pollId) {
-            activePollId = pollId;
-            saveToLocalStorage();
-            renderAll();
-
-            if (useCloudSync && currentUser && db) {
-                try {
-                    const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global');
-                    await setDoc(settingsDoc, { activePollId: pollId }, { merge: true });
-                } catch (e) {}
-            }
-        }
-
-        // ==================== VIEW NAVIGATION & AUTH ====================
-        window.switchView = function(viewName) {
-            currentView = viewName;
-            document.getElementById('view-voter').classList.add('hidden');
-            document.getElementById('view-login').classList.add('hidden');
-            document.getElementById('view-admin').classList.add('hidden');
-
-            if (viewName === 'admin' && !isAdminLoggedIn) {
-                currentView = 'login';
-            }
-
-            document.getElementById(`view-${currentView}`).classList.remove('hidden');
-            updateHeaderUI();
-            renderAll();
-        };
-
-        window.handleHeaderAdminClick = function() {
-            if (isAdminLoggedIn) {
-                switchView('admin');
-            } else {
-                document.getElementById('login-error').classList.add('hidden');
-                document.getElementById('login-username').value = '';
-                document.getElementById('login-password').value = '';
-                switchView('login');
-            }
-        };
-
-        window.handleLoginSubmit = function(e) {
-            e.preventDefault();
-            const user = document.getElementById('login-username').value.trim();
-            const pass = document.getElementById('login-password').value;
-
-            if (user === 'hotifisnik' && pass === 'admin2010') {
-                isAdminLoggedIn = true;
-                document.getElementById('login-error').classList.add('hidden');
-                showToast("Willkommen zurück, hotifisnik!", "success");
-                switchView('admin');
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
-            }
-        };
-
-        window.logoutAdmin = function() {
-            isAdminLoggedIn = false;
-            showToast("Vom Admin-Bereich abgemeldet.", "info");
-            switchView('voter');
-        };
-
-        function updateHeaderUI() {
-            const adminBtnText = document.getElementById('header-admin-text');
-            const logoutBtn = document.getElementById('header-logout-btn');
-
-            if (isAdminLoggedIn) {
-                adminBtnText.textContent = currentView === 'admin' ? 'Admin aktiv' : 'Dashboard';
-                logoutBtn.classList.remove('hidden');
-            } else {
-                adminBtnText.textContent = 'Admin-Login';
-                logoutBtn.classList.add('hidden');
-            }
-        }
-
-        // ==================== VOTER ACTIONS & RENDERING ====================
-        function renderVoterView() {
-            const emptyEl = document.getElementById('voter-empty');
-            const cardEl = document.getElementById('voter-poll-card');
-
-            const activePoll = polls.find(p => p.id === activePollId);
-
-            if (!activePoll) {
-                emptyEl.classList.remove('hidden');
-                cardEl.classList.add('hidden');
-                return;
-            }
-
-            emptyEl.classList.add('hidden');
-            cardEl.classList.remove('hidden');
-
-            document.getElementById('voter-question').textContent = activePoll.question;
-            const totalVotes = (activePoll.options || []).reduce((sum, opt) => sum + (opt.votes || 0), 0);
-            document.getElementById('voter-total-votes').textContent = `${totalVotes} ${totalVotes === 1 ? 'Stimme' : 'Stimmen'}`;
-
-            const hasVoted = votedPolls.has(activePoll.id);
-            const optionsListEl = document.getElementById('voter-options-list');
-            const resultsListEl = document.getElementById('voter-results-list');
-            const votedBannerEl = document.getElementById('voter-voted-banner');
-
-            if (!hasVoted) {
-                optionsListEl.classList.remove('hidden');
-                resultsListEl.classList.add('hidden');
-                votedBannerEl.classList.add('hidden');
-
-                optionsListEl.innerHTML = (activePoll.options || []).map((opt) => `
-                    <button onclick="castVote('${activePoll.id}', '${opt.id}')" 
-                        class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 hover:bg-brand-50/60 active:scale-[0.99] transition-all flex items-center justify-between group">
-                        <span class="font-bold text-slate-800 group-hover:text-brand-700 text-base sm:text-lg">${escapeHtml(opt.text)}</span>
-                        <span class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 group-hover:bg-brand-600 group-hover:text-white transition-colors shrink-0 ml-3">
-                            Stimme abgeben
-                        </span>
-                    </button>
-                `).join('');
-            } else {
-                optionsListEl.classList.add('hidden');
-                resultsListEl.classList.remove('hidden');
-                votedBannerEl.classList.remove('hidden');
-
-                resultsListEl.innerHTML = (activePoll.options || []).map((opt) => {
-                    const votes = opt.votes || 0;
-                    const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-                    return `
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(opt.text)}</span>
-                                <span class="font-extrabold text-brand-700 text-sm sm:text-base">${pct}% <span class="text-xs font-medium text-slate-400">(${votes})</span></span>
-                            </div>
-                            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="progress-bar-fill h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-            lucide.createIcons();
-        }
-
-        window.castVote = async function(pollId, optionId) {
-            if (votedPolls.has(pollId)) {
-                showToast("Du hast bei dieser Umfrage bereits abgestimmt.", "info");
-                return;
-            }
-
-            const poll = polls.find(p => p.id === pollId);
-            if (!poll) return;
-
-            votedPolls.add(pollId);
-            saveVotedPolls();
-
-            const updatedOptions = poll.options.map(opt => {
-                if (opt.id === optionId) {
-                    return { ...opt, votes: (opt.votes || 0) + 1 };
-                }
-                return opt;
-            });
-
-            poll.options = updatedOptions;
-            saveToLocalStorage();
-            renderAll();
-
-            if (useCloudSync && currentUser && db) {
-                try {
-                    const pollDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'polls', pollId);
-                    await updateDoc(pollDocRef, { options: updatedOptions });
-                } catch (e) {}
-            }
-        };
-
-        // ==================== ADMIN ACTIONS & RENDERING ====================
-        window.addOptionInput = function() {
-            const container = document.getElementById('new-options-container');
-            const count = container.children.length + 1;
-            if (count > 10) {
-                showToast("Maximal 10 Antwortmöglichkeiten erlaubt.", "info");
-                return;
-            }
-            const div = document.createElement('div');
-            div.className = "flex items-center gap-2";
-            div.innerHTML = `
-                <input type="text" required placeholder="Option ${count}" class="poll-option-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm font-medium">
-                <button type="button" onclick="this.parentElement.remove()" class="p-2 text-slate-400 hover:text-brand-600 rounded-lg hover:bg-brand-50 transition-colors" title="Option entfernen">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-            `;
-            container.appendChild(div);
-            lucide.createIcons();
-        };
-
-        window.handleCreatePoll = async function(e) {
-            e.preventDefault();
-            if (!isAdminLoggedIn) return;
-
-            const questionInput = document.getElementById('new-poll-question');
-            const question = questionInput.value.trim();
-            const optionInputs = document.querySelectorAll('.poll-option-input');
-            const setActive = document.getElementById('new-poll-set-active').checked;
-
-            const options = [];
-            optionInputs.forEach((input, idx) => {
-                const val = input.value.trim();
-                if (val) {
-                    options.push({
-                        id: `opt_${Date.now()}_${idx}`,
-                        text: val,
-                        votes: 0
-                    });
-                }
-            });
-
-            if (!question || options.length < 2) {
-                showToast("Bitte gib eine Frage und mindestens 2 Optionen ein.", "error");
-                return;
-            }
-
-            const newId = 'poll_' + Date.now();
-            const newPollData = {
-                id: newId,
-                question,
-                options,
-                createdAt: Date.now()
-            };
-
-            polls.unshift(newPollData);
-            if (setActive) {
-                activePollId = newId;
-            }
-            saveToLocalStorage();
-            renderAll();
-
-            if (useCloudSync && currentUser && db) {
-                try {
-                    const pollsCol = collection(db, 'artifacts', appId, 'public', 'data', 'polls');
-                    const docRef = await addDoc(pollsCol, {
-                        question,
-                        options,
-                        createdAt: newPollData.createdAt
-                    });
-                    if (setActive) {
-                        await syncActivePoll(docRef.id);
-                    }
-                } catch (err) {}
-            }
-
-            // Reset form
-            questionInput.value = '';
-            document.getElementById('new-options-container').innerHTML = `
-                <div class="flex items-center gap-2">
-                    <input type="text" required placeholder="Option 1" class="poll-option-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm font-medium">
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="text" required placeholder="Option 2" class="poll-option-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm font-medium">
-                </div>
-            `;
-            showToast("Neue Umfrage wurde erstellt!", "success");
-        };
-
-        window.activatePoll = async function(pollId) {
-            if (!isAdminLoggedIn) return;
-            await syncActivePoll(pollId);
-            showToast("Aktive Live-Umfrage gewechselt!", "success");
-        };
-
-        window.confirmResetVotes = function(pollId) {
-            openConfirmModal(
-                "Stimmen zurücksetzen?",
-                "Alle bisherigen Stimmen für diese Frage werden auf 0 gesetzt.",
-                async () => {
-                    const poll = polls.find(p => p.id === pollId);
-                    if (!poll) return;
-                    const resetOptions = poll.options.map(o => ({ ...o, votes: 0 }));
-                    poll.options = resetOptions;
-                    
-                    votedPolls.delete(pollId);
-                    saveVotedPolls();
-                    saveToLocalStorage();
-                    renderAll();
-                    showToast("Stimmen wurden zurückgesetzt.", "info");
-
-                    if (useCloudSync && currentUser && db) {
-                        try {
-                            const pollDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'polls', pollId);
-                            await updateDoc(pollDocRef, { options: resetOptions });
-                        } catch (e) {}
-                    }
-                }
-            );
-        };
-
-        window.confirmDeletePoll = function(pollId) {
-            openConfirmModal(
-                "Umfrage löschen?",
-                "Diese Umfrage und alle Ergebnisse werden dauerhaft entfernt.",
-                async () => {
-                    polls = polls.filter(p => p.id !== pollId);
-                    if (activePollId === pollId) {
-                        activePollId = polls.length > 0 ? polls[0].id : null;
-                    }
-                    saveToLocalStorage();
-                    renderAll();
-                    showToast("Umfrage gelöscht.", "info");
-
-                    if (useCloudSync && currentUser && db) {
-                        try {
-                            const pollDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'polls', pollId);
-                            await deleteDoc(pollDocRef);
-                            if (activePollId) await syncActivePoll(activePollId);
-                        } catch (e) {}
-                    }
-                }
-            );
-        };
-
-        function renderAdminDashboard() {
-            const listEl = document.getElementById('admin-polls-list');
-            const countEl = document.getElementById('admin-poll-count');
-
-            countEl.textContent = `${polls.length} ${polls.length === 1 ? 'Umfrage' : 'Umfragen'}`;
-
-            if (polls.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
-                        <p class="text-slate-500 font-medium">Noch keine Umfragen vorhanden. Erstelle links deine erste Frage!</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = polls.map(poll => {
-                const isActive = poll.id === activePollId;
-                const totalVotes = (poll.options || []).reduce((sum, o) => sum + (o.votes || 0), 0);
-
-                const optionsHtml = (poll.options || []).map(opt => {
-                    const votes = opt.votes || 0;
-                    const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-                    return `
-                        <div>
-                            <div class="flex items-center justify-between text-xs font-semibold mb-1">
-                                <span class="text-slate-700">${escapeHtml(opt.text)}</span>
-                                <span class="text-slate-900 font-bold">${votes} Stimmen (${pct}%)</span>
-                            </div>
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="progress-bar-fill h-full ${isActive ? 'bg-brand-600' : 'bg-slate-400'} rounded-full" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                return `
-                    <div class="bg-white rounded-3xl border-2 ${isActive ? 'border-brand-600 shadow-md shadow-brand-600/10' : 'border-slate-200'} p-6 transition-all">
-                        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-                            <div class="space-y-1">
-                                <div class="flex items-center gap-2">
-                                    ${isActive 
-                                        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>AKTIV LIVE</span>`
-                                        : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Inaktiv</span>`
-                                    }
-                                    <span class="text-xs font-semibold text-slate-400">${totalVotes} Stimmen gesamt</span>
-                                </div>
-                                <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(poll.question)}</h3>
-                            </div>
-
-                            <div class="flex items-center gap-1.5">
-                                ${!isActive ? `
-                                    <button onclick="activatePoll('${poll.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 transition-colors">
-                                        Live schalten
-                                    </button>
-                                ` : ''}
-                                <button onclick="confirmResetVotes('${poll.id}')" class="p-2 rounded-xl text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Stimmen zurücksetzen">
-                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="confirmDeletePoll('${poll.id}')" class="p-2 rounded-xl text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors" title="Umfrage löschen">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="space-y-3 pt-2 border-t border-slate-100">
-                            ${optionsHtml}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        function renderAll() {
-            if (currentView === 'voter') {
-                renderVoterView();
-            } else if (currentView === 'admin') {
-                renderAdminDashboard();
-            }
-        }
-
-        // ==================== QR CODE MODAL LOGIC ====================
-        window.openQrModal = function() {
-            const modal = document.getElementById('qr-modal');
-            const container = document.getElementById('qrcode-container');
-            const urlInput = document.getElementById('share-url-input');
-
-            const shareUrl = window.location.href.split('#')[0];
-            urlInput.value = shareUrl;
-
-            container.innerHTML = '';
-            new QRCode(container, {
-                text: shareUrl,
-                width: 220,
-                height: 220,
-                colorDark: "#A62328",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
-            });
-
-            modal.classList.remove('hidden');
-        };
-
-        window.closeQrModal = function() {
-            document.getElementById('qr-modal').classList.add('hidden');
-        };
-
-        window.copyShareUrl = function() {
-            const input = document.getElementById('share-url-input');
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast("Abstimmungs-Link kopiert!", "success");
-            } catch (err) {
-                showToast("Link konnte nicht kopiert werden.", "error");
-            }
-        };
-
-        // ==================== CONFIRMATION MODAL & UTILITIES ====================
-        let confirmCallback = null;
-
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
-            document.getElementById('confirm-modal').classList.remove('hidden');
-        }
-
-        window.closeConfirmModal = function() {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            confirmCallback = null;
-        };
-
-        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirmModal();
+        renderAll();
+      } catch (err) {
+        console.error("Firebase Ladefehler:", err);
+      }
+    }
+
+    async function saveState(newState) {
+      appState = newState;
+      renderAll();
+      await fetch(`${FIREBASE_DB_URL}/rswrfData.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newState)
+      });
+    }
+
+    async function castVote(pollId, optionIndex) {
+      if (votedPolls[pollId] !== undefined) return;
+
+      // Aktuellen Stand frisch laden, damit keine parallelen Stimmen überschrieben werden
+      const res = await fetch(`${FIREBASE_DB_URL}/rswrfData/polls/${pollId}/options/${optionIndex}/votes.json`);
+      const currentVotes = (await res.json()) || 0;
+      const updatedVotes = currentVotes + 1;
+
+      await fetch(`${FIREBASE_DB_URL}/rswrfData/polls/${pollId}/options/${optionIndex}/votes.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedVotes)
+      });
+
+      votedPolls[pollId] = optionIndex;
+      localStorage.setItem("rswrf_voted_polls", JSON.stringify(votedPolls));
+      await fetchState();
+    }
+
+    function renderAll() {
+      if (!appState || !appState.polls) return;
+
+      // Admin UI Status
+      const adminSection = document.getElementById("adminSection");
+      const adminBtnLabel = document.getElementById("adminBtnLabel");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (isAdmin) {
+        adminSection.classList.remove("hidden");
+        adminBtnLabel.textContent = "Admin aktiv";
+        logoutBtn.classList.remove("hidden");
+      } else {
+        adminSection.classList.add("hidden");
+        adminBtnLabel.textContent = "Admin-Login";
+        logoutBtn.classList.add("hidden");
+      }
+
+      // Aktive Umfrage rendern
+      const pollsMap = appState.polls;
+      const pollList = Object.values(pollsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const activePoll = pollsMap[appState.activePollId] || pollList[0];
+
+      if (activePoll) {
+        document.getElementById("activeQuestion").textContent = activePoll.question;
+        const totalVotes = (activePoll.options || []).reduce((sum, o) => sum + (o.votes || 0), 0);
+        document.getElementById("activeTotalVotes").textContent = `${totalVotes} ${totalVotes === 1 ? "Stimme" : "Stimmen"}`;
+
+        const userChoice = votedPolls[activePoll.id];
+        const hasVoted = userChoice !== undefined;
+        const optionsContainer = document.getElementById("activeOptionsList");
+        optionsContainer.innerHTML = "";
+
+        (activePoll.options || []).forEach((opt, idx) => {
+          const votes = opt.votes || 0;
+          const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+          const isSelected = userChoice === idx;
+
+          const btn = document.createElement("button");
+          btn.disabled = hasVoted;
+          btn.onclick = () => castVote(activePoll.id, idx);
+          btn.className = `w-full text-left relative overflow-hidden rounded-xl border transition p-4 ${
+            isSelected
+              ? "border-[#C93338] bg-red-50/40 ring-2 ring-[#C93338]/30"
+              : hasVoted
+              ? "border-slate-200 bg-slate-50 cursor-default"
+              : "border-slate-200 hover:border-[#C93338] hover:bg-red-50/20 cursor-pointer"
+          }`;
+
+          btn.innerHTML = `
+            <div class="absolute inset-y-0 left-0 bg-[#C93338]/12 transition-all duration-500" style="width: ${hasVoted || isAdmin ? pct : 0}%"></div>
+            <div class="relative flex items-center justify-between gap-3">
+              <span class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                ${opt.text}
+                ${isSelected ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[#C93338] text-white font-semibold">Deine Wahl</span>' : ""}
+              </span>
+              ${
+                hasVoted || isAdmin
+                  ? `<span class="text-xs sm:text-sm font-extrabold text-slate-700">${votes} (${pct}%)</span>`
+                  : `<span class="text-xs font-bold text-[#C93338]">Abstimmen &rarr;</span>`
+              }
+            </div>
+          `;
+          optionsContainer.appendChild(btn);
         });
 
-        function updateSyncStatus(mode) {
-            const el = document.getElementById('sync-status');
-            el.classList.remove('hidden');
-            if (mode === 'cloud') {
-                el.className = "hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
-                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud-Live</span>`;
-            } else {
-                el.className = "hidden sm:flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
-                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live bereit</span>`;
-            }
+        const statusMsg = document.getElementById("voteStatusMsg");
+        if (hasVoted) {
+          statusMsg.textContent = "Danke! Deine Stimme wurde live gezählt.";
+          statusMsg.classList.remove("hidden");
+        } else {
+          statusMsg.classList.add("hidden");
         }
+      }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-slate-900 text-white border-slate-800',
-                error: 'bg-brand-600 text-white border-brand-700',
-                info: 'bg-white text-slate-800 border-slate-200'
-            };
+      // Admin-Liste aller Umfragen rendern
+      if (isAdmin) {
+        document.getElementById("pollCountBadge").textContent = `${pollList.length} Umfragen`;
+        const allList = document.getElementById("allPollsList");
+        allList.innerHTML = "";
 
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-0 opacity-100 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+        pollList.forEach((poll) => {
+          const isCurrentActive = poll.id === activePoll?.id;
+          const total = (poll.options || []).reduce((s, o) => s + (o.votes || 0), 0);
+
+          const card = document.createElement("div");
+          card.className = `bg-white rounded-2xl p-5 border ${
+            isCurrentActive ? "border-[#C93338] ring-2 ring-[#C93338]/15" : "border-slate-200"
+          } shadow-xs space-y-3`;
+
+          let optionsHtml = (poll.options || [])
+            .map((o) => {
+              const v = o.votes || 0;
+              const p = total > 0 ? Math.round((v / total) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-bold text-slate-700">
+                    <span>${o.text}</span>
+                    <span>${v} Stimmen (${p}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-[#C93338]" style="width: ${p}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                isCurrentActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+              }">
+                ${isCurrentActive ? "● AKTIV LIVE" : "Inaktiv"}
+              </span>
+              <span class="text-xs text-slate-500 font-medium">${total} Stimmen gesamt</span>
+            </div>
+            <h4 class="font-extrabold text-slate-900 text-base">${poll.question}</h4>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${
+                !isCurrentActive
+                  ? `<button onclick="setActivePoll('${poll.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#C93338] text-xs font-bold transition">Live schalten</button>`
+                  : ""
+              }
+              <button onclick="resetPollVotes('${poll.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Stimmen zurücksetzen</button>
+              <button onclick="deletePoll('${poll.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition">Löschen</button>
+            </div>
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">${optionsHtml}</div>
+          `;
+          allList.appendChild(card);
+        });
+      }
+    }
+
+    // Admin Aktionen
+    function addOptionField() {
+      const container = document.getElementById("newOptionsContainer");
+      const count = container.querySelectorAll("input").length + 1;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = `Antwortmöglichkeit ${count}`;
+      input.className = "new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm";
+      container.appendChild(input);
+    }
+
+    async function createPoll() {
+      const qInput = document.getElementById("newQuestionInput");
+      const question = qInput.value.trim();
+      const optionInputs = Array.from(document.querySelectorAll(".new-option-input"));
+      const options = optionInputs
+        .map((inp) => inp.value.trim())
+        .filter((val) => val.length > 0)
+        .map((text) => ({ text, votes: 0 }));
+
+      if (!question || options.length < 2) {
+        alert("Bitte gib eine Frage und mindestens 2 Antwortmöglichkeiten ein.");
+        return;
+      }
+
+      const id = "poll_" + Date.now();
+      const updated = {
+        ...appState,
+        activePollId: id,
+        polls: {
+          ...(appState.polls || {}),
+          [id]: {
+            id,
+            question,
+            createdAt: Date.now(),
+            options
+          }
         }
+      };
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, function(m) {
-                return {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#39;'
-                }[m];
-            });
+      qInput.value = "";
+      document.getElementById("newOptionsContainer").innerHTML = `
+        <input type="text" placeholder="Antwortmöglichkeit 1" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+        <input type="text" placeholder="Antwortmöglichkeit 2" class="new-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#C93338] text-sm" />
+      `;
+
+      await saveState(updated);
+    }
+
+    async function setActivePoll(pollId) {
+      await saveState({ ...appState, activePollId: pollId });
+    }
+
+    async function resetPollVotes(pollId) {
+      const poll = appState.polls[pollId];
+      if (!poll) return;
+      const resetOptions = poll.options.map((o) => ({ ...o, votes: 0 }));
+      delete votedPolls[pollId];
+      localStorage.setItem("rswrf_voted_polls", JSON.stringify(votedPolls));
+      await saveState({
+        ...appState,
+        polls: {
+          ...appState.polls,
+          [pollId]: { ...poll, options: resetOptions }
         }
+      });
+    }
 
-        // Start App
-        initApp();
-    </script>
+    async function deletePoll(pollId) {
+      const keys = Object.keys(appState.polls || {});
+      if (keys.length <= 1) {
+        alert("Mindestens eine Umfrage muss bestehen bleiben.");
+        return;
+      }
+      const nextPolls = { ...appState.polls };
+      delete nextPolls[pollId];
+      const nextActive = appState.activePollId === pollId ? Object.keys(nextPolls)[0] : appState.activePollId;
+      await saveState({ activePollId: nextActive, polls: nextPolls });
+    }
+
+    // Login / Logout
+    function openLoginModal() {
+      if (isAdmin) return;
+      document.getElementById("loginModal").classList.remove("hidden");
+      document.getElementById("loginModal").classList.add("flex");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("flex");
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    function submitLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdmin = true;
+        sessionStorage.setItem("rswrf_admin", "1");
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+        closeLoginModal();
+        renderAll();
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("rswrf_admin");
+      renderAll();
+    }
+
+    // QR-Code
+    function openQrModal() {
+      const url = window.location.href.split("#")[0];
+      document.getElementById("shareUrlText").textContent = url;
+      const box = document.getElementById("qrcodeBox");
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff"
+      });
+      document.getElementById("qrModal").classList.remove("hidden");
+      document.getElementById("qrModal").classList.add("flex");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+      document.getElementById("qrModal").classList.remove("flex");
+    }
+
+    function copyShareUrl() {
+      const url = window.location.href.split("#")[0];
+      navigator.clipboard.writeText(url);
+      alert("Link kopiert: " + url);
+    }
+
+    // Initial laden und alle 3 Sekunden live aktualisieren
+    fetchState();
+    setInterval(fetchState, 3000);
+  </script>
 </body>
 </html>
